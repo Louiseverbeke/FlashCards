@@ -6,12 +6,17 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct FlashCardsApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            CardListView()
+                .modelContainer(for: FlashCard.self)
         }
+    }
+    init() {
+        print(URL.applicationSupportDirectory.path(percentEncoded: false))
     }
 }
