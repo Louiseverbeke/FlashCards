@@ -4,75 +4,78 @@
 //
 //  Created by Louise Verbeke on 13/04/2026.
 //
-
 import SwiftUI
 import SwiftData
 
 struct DetailView: View {
-    @Environment(\.modelContext) var modelContext
-    @Environment(\.dismiss) var dismiss
-    
-    @State var flashcard: FlashCard
-    
+    @State var card: FlashCard
     @State private var front = ""
     @State private var back = ""
     @State private var notes = ""
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
     
     var body: some View {
-        VStack(alignment: .leading) {
-            Text("front:")
-                .fontWeight(.bold)
-            TextField("front", text: $front, axis: .vertical)
+        VStack(alignment: .leading){
+            Text("Front:")
+                .bold()
+            
+            TextField("front", text: $front)
                 .textFieldStyle(.roundedBorder)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 5)
-                        .stroke(.gray, lineWidth: 2)
-                }
+            
             Text("Back:")
-                .fontWeight(.bold)
-            TextField("back", text: $back, axis: .vertical)
+                .bold()
+            
+            TextField("back", text: $back)
                 .textFieldStyle(.roundedBorder)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 5)
-                        .stroke(.gray, lineWidth: 2)
-                }
+            
             Text("Notes:")
-                .fontWeight(.bold)
-            TextField("notes", text: $notes, axis: .vertical)
+                .bold()
+            
+            TextField("notes", text: $notes)
                 .textFieldStyle(.roundedBorder)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 5)
-                        .stroke(.gray, lineWidth: 2)
-                }
+            
+            Spacer()
         }
-        .font(.title2)
+        .autocorrectionDisabled()
+        .font(.title)
         .padding(.horizontal)
-        .onAppear{
-            front = flashcard.front
-            back = flashcard.back
-            notes = flashcard.notes
-        }
         .navigationBarBackButtonHidden()
+
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("", systemImage: "xmark") {
-                    flashcard.front = front
-                    flashcard.back = back
-                    flashcard.notes = notes
-                    modelContext.insert(flashcard)
+                Button("Cancel", systemImage: "xmark") {
+                    dismiss()
+                }
+            }
+            
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save", systemImage: "checkmark") {
+                    card.front = front
+                    card.back = back
+                    card.notes = notes
+                    
+                    modelContext.insert(card)
+                    
                     guard let _ = try? modelContext.save() else {
-                        print("error")
+                        print("ERROR: Save on DetailView did not work.")
                         return
                     }
                     dismiss()
                 }
             }
         }
+        .onAppear {
+            front = card.front
+            back = card.back
+            notes = card.notes
+        }
     }
-}
-#Preview {
-    NavigationStack {
-        DetailView(flashcard : FlashCard(front: "swift", back: "el vencejo", notes: "This refers to the bird. The programming language is 'El Swift'"))
-    }
+        
 }
 
+#Preview {
+    NavigationStack {
+        DetailView(card: FlashCard(front: "swift", back: "el vencejo", notes: "This refers to the bird. The programming language is 'El Swift'"))
+    }
+}

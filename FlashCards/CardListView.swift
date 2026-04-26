@@ -4,69 +4,62 @@
 //
 //  Created by Louise Verbeke on 13/04/2026.
 //
-
 import SwiftUI
 import SwiftData
 
 struct CardListView: View {
-    
-    @Query var FlashCards: [FlashCard]
+    @Query var cards: [FlashCard]
     @State private var sheetIsPresented = false
-   @Environment(\.modelContext) var modelContext
-    @State private var selectedSegment: Segments = .front
+    @State private var testYourselfIsPresented = false
+    @Environment(\.modelContext) var modelContext
     
-    enum Segments: String, CaseIterable{
-        case front = "front"
-        case back = "back"
-        
-    }
-    var cards: [FlashCard] {
-        switch selectedSegment {
-        case .front:
-            return FlashCards
-        case .back:
-            return FlashCards
-        }
-    }
     var body: some View {
-        NavigationStack{
-            Picker("", selection: $selectedSegment) {
-                ForEach(Segments.allCases, id: \.self) { segment in
-                    Text(segment.rawValue)
+        NavigationStack {
+            List(cards) { card in
+                NavigationLink {
+                    DetailView(card: card)
+                } label: {
+                    Text("\(card.front) / \(card.back)")
+                        .font(.title)
                 }
-            }
-            .pickerStyle(.segmented)
-            List(cards) { flashcard in
-                NavigationLink("English/Spanish"){
-                    DetailView(flashcard : flashcard)
-                }
-                .swipeActions{
-                    Button("", systemImage: "trash", role: .destructive){
-                        modelContext.delete(flashcard)
+                .swipeActions {
+                    Button("", systemImage: "trash", role: .destructive) {
+                        modelContext.delete(card)
                         guard let _ = try? modelContext.save() else {
-                            print("failed to delete")
+                            print("ERROR")
                             return
                         }
                     }
                 }
             }
             .listStyle(.plain)
-                .navigationTitle("Flashcards:")
-                .toolbar{
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Add", systemImage: "plus") {
-                            sheetIsPresented = true
-                        }
-                    }
-                }
-                .sheet(isPresented: $sheetIsPresented) {
-                    NavigationStack{
-                        DetailView(flashcard: FlashCard())
+            .navigationTitle("Flash Cards:")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add", systemImage: "plus") {
+                        sheetIsPresented.toggle()
                     }
                 }
             }
+            Button("Test Yourself", systemImage: "graduationcap") {
+                testYourselfIsPresented.toggle()
+            }
+            .font(.title2)
+            .buttonStyle(.glassProminent)
+        }
+        .sheet(isPresented: $sheetIsPresented) {
+            NavigationStack {
+                DetailView(card: FlashCard())
+            }
+        }
+        .fullScreenCover(isPresented: $testYourselfIsPresented) {
+            NavigationStack {
+                TestView(cards: cards)
+            }
         }
     }
+}
+
 #Preview {
     CardListView()
         .modelContainer(FlashCard.preview)
